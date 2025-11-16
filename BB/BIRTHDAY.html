@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>ميلاد سعيد 🎉</title>
+  <style>
+    :root{--bg:#0f172a;--card:#0b1220;--accent:#f59e0b;--muted:#94a3b8}
+    *{box-sizing:border-box;font-family:Inter, system-ui, Arial, sans-serif}
+    body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:linear-gradient(180deg,#071028 0%, #0b1220 100%);color:#e6eef8}
+    .wrap{width:940px;max-width:95%;background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));border-radius:16px;padding:22px;box-shadow:0 10px 30px rgba(2,6,23,0.6);display:grid;grid-template-columns:1fr 420px;gap:20px}
+    header{grid-column:1 / -1;display:flex;align-items:center;justify-content:space-between}
+    h1{margin:0;font-size:22px}
+    p.lead{margin:6px 0 0;color:var(--muted)}
+    .left{padding:12px}
+    .message{background:rgba(255,255,255,0.02);padding:12px;border-radius:10px;white-space:pre-line;line-height:1.9}
+    .doodle{width:100%;height:260px;border-radius:12px;background:linear-gradient(90deg, rgba(245,158,11,0.06), rgba(99,102,241,0.02));display:flex;align-items:center;justify-content:center}
+    svg{width:70%;height:70%}
+    .line{margin-top:12px;color:var(--muted);font-size:14px}
+    .right{padding:12px;display:flex;flex-direction:column;gap:12px}
+    .card{background:rgba(255,255,255,0.02);padding:12px;border-radius:10px}
+    #game{background:linear-gradient(180deg,#021427, #042033);border-radius:8px;display:flex;align-items:center;justify-content:center;position:relative;height:260px}
+    #score{position:absolute;top:10px;left:12px;background:rgba(0,0,0,0.25);padding:6px 8px;border-radius:8px;font-weight:600}
+    .hint{color:var(--muted);font-size:13px}
+    footer{grid-column:1/-1;text-align:center;color:var(--muted);font-size:13px;margin-top:6px}
+    .confetti{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+    .dot{width:10px;height:10px;border-radius:50%;position:absolute;opacity:0;transform:translateY(-10px)}
+    @media (max-width:880px){.wrap{grid-template-columns:1fr;}}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>عيد ميلاد سعيد 🎈</h1>
+        <p class="lead">Evane تهنئك</p>
+      </div>
+    </header>
+
+   <section class="left">
+  <div class="doodle card">
+    <img src="BB6.jpg" alt="هدية" style="width:100%;height:260px;border-radius:12px;object-fit:cover">
+  </div>
+</section>
+      <div class="message">
+كل عام و أنت بخير عزيز  
+الصراحة ما أصدق كم مر من اليوم الي تعرفنا فيه ولا توقعت واحد بالمية ان نستمر لليوم هذا وانا مرا سعيدة و ممتنة انك عندي للحين وقاعد نحتفل ب أشياء كثير سوا و نشوف تطورات بعض تخرج وغيره أدعي دايم ما نفترق  
+صدق ان لك مكانة فب قلبي و قريب لي و شخص مرا أحب أسمع له و أحب لما تسجل بودكاست أسمعه و يوم نسمع أغاني في الليل و ننجن من ايفاني  
+ولما تكون متحمس ترسل لي و تسجل صوت وانت متحمس تشرح حتى لو خالفتك ب شيء وانت تسجل فويس عنه معصب تشرح كيوت  
+المهم كل سنة وانت بخير ويارب أيامك كلها سعيدة وكلها توفيق يارب و نفتح شركتنا مستقبلًا و بسمحلك تجي متأخر 🙏🏻
+      </div>
+    </section>
+<aside class="right">
+      <div class="card">
+        <strong>اللعبة: اقبض على أفكاره 🎯</strong>
+        <p class="hint">اضغط على الفقاعات المتحركة — كل واحدة تعطيك نقطة. احصل على 5 نقاط لتظهر مفاجأة.</p>
+        <div id="game" class="card">
+          <canvas id="c" width="380" height="220"></canvas>
+          <div id="score">نقاط: <span id="pts">0</span></div>
+          <div class="confetti" id="confetti"></div>
+        </div>
+        <div style="display:flex;gap:8px;margin-top:8px">
+          <button id="reset">إعادة تشغيل</button>
+          <button id="shareBtn">نسخ رابط للمشاركة</button>
+        </div>
+      </div>
+    </aside>
+
+    <footer>  من حور لعزيززز </footer>
+  </div>
+
+  <script>
+    // ---------- Simple bubble-click game ----------
+    const canvas = document.getElementById('c');
+    const ctx = canvas.getContext('2d');
+    let width = canvas.width, height = canvas.height;
+    let bubbles = [];
+    let score = 0;
+    const target = 5;
+    const ptsEl = document.getElementById('pts');
+    const confettiEl = document.getElementById('confetti');
+
+    function rand(min,max){return Math.random()*(max-min)+min}
+    function makeBubble(){
+      return {x:rand(30,width-30), y:rand(30,height-30), r:rand(18,32), vx:rand(-1.2,1.2), vy:rand(-1.0,1.0), hue:Math.floor(rand(0,360))}
+    }
+    for(let i=0;i<5;i++) bubbles.push(makeBubble());
+
+    function step(){
+      ctx.clearRect(0,0,width,height);
+      for(let b of bubbles){
+        b.x += b.vx; b.y += b.vy;
+        if(b.x<20||b.x>width-20) b.vx *= -1;
+        if(b.y<20||b.y>height-20) b.vy *= -1;
+        ctx.beginPath();
+        const g = ctx.createRadialGradient(b.x-6,b.y-6,b.r*0.1,b.x,b.y,b.r);
+        g.addColorStop(0,'hsla('+b.hue+',90%,70%,0.95)');
+        g.addColorStop(1,'hsla('+((b.hue+40)%360)+',70%,40%,0.2)');
+        ctx.fillStyle = g;
+        ctx.arc(b.x,b.y,b.r,0,Math.PI*2);
+        ctx.fill();
+        ctx.beginPath(); ctx.fillStyle='rgba(255,255,255,0.12)'; ctx.arc(b.x-6,b.y-6,b.r*0.28,0,Math.PI*2); ctx.fill();
+      }
+      requestAnimationFrame(step);
+    }
+    step();
+
+    canvas.addEventListener('click', (e)=>{
+      const rect = canvas.getBoundingClientRect();
+      const mx = e.clientX - rect.left;
+      const my = e.clientY - rect.top;
+      for(let i=bubbles.length-1;i>=0;i--){
+        const b = bubbles[i];
+        const d = Math.hypot(mx-b.x,my-b.y);
+        if(d < b.r){
+          score += 1;
+          ptsEl.textContent = score;
+          bubbles.splice(i,1);
+          setTimeout(()=>bubbles.push(makeBubble()), 700);
+          if(score >= target) celebrate();
+          break;
+        }
+      }
+    });
+
+    document.getElementById('reset').addEventListener('click', ()=>{
+      score=0; ptsEl.textContent=score; bubbles=[]; for(let i=0;i<5;i++) bubbles.push(makeBubble()); confettiEl.innerHTML='';
+    });
+
+    function celebrate(){
+      for(let i=0;i<40;i++){
+        const d = document.createElement('div'); d.className='dot';
+        d.style.left = (Math.random()*100)+'%'; d.style.top = (Math.random()*100)+'%';
+        d.style.background = 'hsl('+Math.floor(Math.random()*360)+',80%,60%)';
+        confettiEl.appendChild(d);
+        setTimeout(()=>{ d.style.opacity = 1; d.style.transform = 'translateY(200px) rotate('+Math.floor(Math.random()*720)+'deg)'; d.style.transition = 'all 1.6s cubic-bezier(.2,.8,.2,1)'; }, 40*i);
+        setTimeout(()=>{ d.remove(); },2200 + Math.random()*400);
+      }
+      setTimeout(()=>{ alert('HAPPY BIRTHDAYY') },900);
+    }
+
+    document.getElementById('shareBtn').addEventListener('click', ()=>{
+      const txt = location.href || 'افتح الملف اللي بعثتيه ليه';
+      navigator.clipboard?.writeText(txt).then(()=>alert('انسخت الرابط — الصقّه لهم في رسالة'))
+      .catch(()=>prompt('انسخ الرابط يدويًا وابعثه له:', txt));
+    });
+  </script>
+</body>
+</html>
